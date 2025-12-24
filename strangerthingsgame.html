@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Things | The Final Gate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Mountains+of+Christmas:wght@700&family=Nosifer&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --upside-down-bg: #030000;
+            --stranger-red: #8b0000;
+            --bright-red: #ff0000;
+            --electric-blue: #00d4ff;
+            --christmas-green: #1a472a;
+            --gold: #ffd700;
+            --flashlight-size: 160px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--upside-down-bg);
+            color: #fff;
+            font-family: 'Special Elite', serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            transition: background 1.5s ease;
+        }
+
+        /* Hiệu ứng nhiễu TV cũ */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 1000;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Đèn pin chiếu sáng */
+        #flashlight-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle var(--flashlight-size) at var(--mouse-x) var(--mouse-y), 
+                        transparent 0%, 
+                        rgba(0,0,0,0.96) 50%, 
+                        rgba(0,0,0,1) 100%);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        #vignette-tentacles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 100px #000;
+            z-index: 90;
+            pointer-events: none;
+            transition: box-shadow 0.5s;
+        }
+
+        #red-glitch {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--stranger-red);
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0;
+            mix-blend-mode: multiply;
+        }
+
+        #app {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .title {
+            font-family: 'Creepster', cursive;
+            font-size: 5rem;
+            color: var(--stranger-red);
+            letter-spacing: 12px;
+            margin-bottom: 40px;
+            text-shadow: 5px 5px 15px #000;
+            animation: flickerText 3s infinite;
+        }
+
+        @keyframes flickerText {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.3; }
+        }
+
+        .game-grid {
+            display: flex;
+            gap: 120px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            width: 300px;
+            padding: 25px;
+            background: #080000;
+            border: 2px solid #1a0000;
+            font-size: 0.85rem;
+            text-align: center;
+            color: #220000;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: var(--stranger-red);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        .card.selected {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 20px var(--electric-blue);
+            color: #fff;
+        }
+
+        .card.matched {
+            border-color: #222;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .danger-zone {
+            position: fixed;
+            bottom: 40px;
+            width: 500px;
+            height: 10px;
+            background: #111;
+            border: 1px solid #333;
+            z-index: 110;
+        }
+
+        #danger-bar {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #330000, #ff0000);
+            box-shadow: 0 0 20px var(--bright-red);
+            transition: width 0.3s ease;
+        }
+
+        /* Màn hình kết thúc */
+        .full-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #lose-screen { background: #000; }
+        #lose-screen h2 {
+            font-family: 'Nosifer', cursive;
+            font-size: 6rem;
+            color: #ff0000;
+            margin-bottom: 20px;
+        }
+
+        #win-screen { 
+            background: radial-gradient(circle, #1a472a 0%, #0a2414 100%); 
+        }
+        #win-screen h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 7rem;
+            color: #fff;
+            text-shadow: 0 0 20px var(--gold);
+        }
+
+        .christmas-decor {
+            position: absolute;
+            top: 20px; width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .bulb-large {
+            width: 30px; height: 50px;
+            border-radius: 50% 50% 40% 40%;
+            animation: bulbFlicker 0.6s infinite alternate;
+        }
+
+        @keyframes bulbFlicker {
+            from { opacity: 0.4; filter: brightness(0.6); }
+            to { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 15px currentColor); }
+        }
+
+        .btn-restart {
+            margin-top: 40px;
+            padding: 15px 35px;
+            background: transparent;
+            border: 2px solid #fff;
+            color: #fff;
+            font-family: 'Special Elite';
+            text-transform: uppercase;
+            z-index: 2005;
+        }
+
+        .btn-restart:hover {
+            background: #fff; color: #000;
+        }
+
+        .shake { animation: shake 0.05s infinite; }
+        @keyframes shake {
+            0% { transform: translate(3px, 3px); }
+            100% { transform: translate(-3px, -3px); }
+        }
+
+        #dust-canvas {
+            position: fixed;
+            top: 0; left: 0; z-index: 1;
+            pointer-events: none;
+        }
+
+        .snow-flake {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2001;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            to { transform: translateY(105vh); }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="flashlight-overlay"></div>
+    <div id="vignette-tentacles"></div>
+    <div id="red-glitch"></div>
+    <canvas id="dust-canvas"></canvas>
+
+    <div id="app">
+        <h1 class="title">THE GATE</h1>
+        <div class="game-grid">
+            <div class="column" id="info-col"></div>
+            <div class="column" id="name-col"></div>
+        </div>
+        <div class="danger-zone">
+            <div id="danger-bar"></div>
+        </div>
+    </div>
+
+    <div id="lose-screen" class="full-screen">
+        <h2>STAY HERE</h2>
+        <p style="color: #660000; margin-bottom: 20px;">BẠN KHÔNG THỂ CHẠY THOÁT KHỎI TÂM TRÍ CỦA CHÍNH MÌNH...</p>
+        <button class="btn-restart" onclick="location.reload()">THỬ LẠI</button>
+    </div>
+
+    <div id="win-screen" class="full-screen">
+        <div class="christmas-decor">
+            <div class="bulb-large" style="background: #ff0000; color: #ff0000;"></div>
+            <div class="bulb-large" style="background: #ffff00; color: #ffff00; animation-delay: 0.1s"></div>
+            <div class="bulb-large" style="background: #00ff00; color: #00ff00; animation-delay: 0.2s"></div>
+            <div class="bulb-large" style="background: #0000ff; color: #0000ff; animation-delay: 0.3s"></div>
+            <div class="bulb-large" style="background: #ff00ff; color: #ff00ff; animation-delay: 0.4s"></div>
+        </div>
+        <h2>Merry Christmas</h2>
+        <p style="color: var(--gold); letter-spacing: 5px;">HAWKINS ĐÃ AN TOÀN</p>
+        <button class="btn-restart" onclick="location.reload()">QUAY LẠI HAWKINS</button>
+    </div>
+
+    <script>
+        const database = [
+            { id: 1, name: "ELEVEN", info: "CÔ GÁI VỚI HÌNH XĂM 011 & CƠN ÁC MỘNG LAB" },
+            { id: 2, name: "DUSTIN", info: "CẬU BÉ KHÔNG RĂNG & TRÍ THÔNG MINH RADIO" },
+            { id: 3, name: "JIM HOPPER", info: "CHIẾC MŨ CẢNH SÁT & BÍ MẬT DƯỚI TẦNG HẦM" },
+            { id: 4, name: "EDDIE MUNSON", info: "BẢN NHẠC ROCK GIỮA THẾ GIỚI SONG SONG" },
+            { id: 5, name: "MAX MAYFIELD", info: "CHIẾC MÁY CASSETTE & BÀI HÁT CỨU MẠNG" },
+            { id: 6, name: "WILL BYERS", info: "NGƯỜI ĐẦU TIÊN BỊ KÉO VÀO BÓNG TỐI" }
+        ];
+
+        let selectedInfo = null;
+        let selectedName = null;
+        let matches = 0;
+        let dangerValue = 0;
+        let isGameRunning = true;
+
+        const infoCol = document.getElementById('info-col');
+        const nameCol = document.getElementById('name-col');
+        const dangerBar = document.getElementById('danger-bar');
+        const redGlitch = document.getElementById('red-glitch');
+        const body = document.getElementById('main-body');
+
+        function init() {
+            const shufInfo = [...database].sort(() => Math.random() - 0.5);
+            const shufName = [...database].sort(() => Math.random() - 0.5);
+            shufInfo.forEach(d => renderCard(d, infoCol, 'info'));
+            shufName.forEach(d => renderCard(d, nameCol, 'name'));
+            requestAnimationFrame(tick);
+        }
+
+        function renderCard(data, container, type) {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.textContent = type === 'info' ? data.info : data.name;
+            div.onclick = () => {
+                if (!isGameRunning || div.classList.contains('matched')) return;
+                if (type === 'info') {
+                    document.querySelectorAll('#info-col .card').forEach(c => c.classList.remove('selected'));
+                    selectedInfo = div;
+                } else {
+                    document.querySelectorAll('#name-col .card').forEach(c => c.classList.remove('selected'));
+                    selectedName = div;
+                }
+                div.classList.add('selected');
+                if (selectedInfo && selectedName) {
+                    const infoMatch = database.find(d => d.info === selectedInfo.textContent);
+                    const nameMatch = database.find(d => d.name === selectedName.textContent);
+                    
+                    if (infoMatch && nameMatch && infoMatch.id === nameMatch.id) {
+                        selectedInfo.classList.replace('selected', 'matched');
+                        selectedName.classList.replace('selected', 'matched');
+                        matches++;
+                        // Giảm danger khi làm đúng (tăng phần thưởng)
+                        dangerValue = Math.max(0, dangerValue - 20); 
+                        selectedInfo = null; selectedName = null;
+                        if (matches === database.length) finish(true);
+                    } else {
+                        // Hình phạt khi chọn sai nhẹ nhàng hơn
+                        dangerValue += 8; 
+                        horrorPulse();
+                        selectedInfo.classList.remove('selected');
+                        selectedName.classList.remove('selected');
+                        selectedInfo = null; selectedName = null;
+                    }
+                }
+            };
+            container.appendChild(div);
+        }
+
+        function horrorPulse() {
+            body.classList.add('shake');
+            redGlitch.style.opacity = '0.7';
+            setTimeout(() => {
+                body.classList.remove('shake');
+                redGlitch.style.opacity = '0';
+            }, 300);
+        }
+
+        // Cập nhật logic thời gian trôi
+        let lastTime = 0;
+        function tick(timestamp) {
+            if (!isGameRunning) return;
+            
+            if (!lastTime) lastTime = timestamp;
+            const delta = timestamp - lastTime;
+            
+            // Giảm tốc độ tăng tự động (0.05 thay vì 0.15)
+            dangerValue += 0.04; 
+            
+            dangerBar.style.width = Math.min(dangerValue, 100) + '%';
+            document.getElementById('vignette-tentacles').style.boxShadow = `inset 0 0 ${dangerValue * 2.5}px #000`;
+            
+            if (dangerValue >= 100) finish(false);
+            
+            lastTime = timestamp;
+            requestAnimationFrame(tick);
+        }
+
+        function finish(win) {
+            isGameRunning = false;
+            if (win) {
+                document.getElementById('win-screen').style.display = 'flex';
+                createSnow();
+            } else {
+                document.getElementById('lose-screen').style.display = 'flex';
+                body.classList.add('shake');
+            }
+        }
+
+        function createSnow() {
+            const winScreen = document.getElementById('win-screen');
+            for(let i=0; i<50; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snow-flake';
+                const size = Math.random() * 5 + 2 + 'px';
+                flake.style.width = size;
+                flake.style.height = size;
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.opacity = Math.random();
+                flake.style.animationDuration = Math.random() * 3 + 2 + 's';
+                flake.style.animationDelay = Math.random() * 2 + 's';
+                winScreen.appendChild(flake);
+            }
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', e.clientX + 'px');
+            document.documentElement.style.setProperty('--mouse-y', e.clientY + 'px');
+        });
+
+        const canvas = document.getElementById('dust-canvas');
+        const ctx = canvas.getContext('2d');
+        let dust = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.v = Math.random() * 0.3; this.s = Math.random() * 1.5; }
+            update() { this.y -= this.v; if (this.y < 0) this.reset(); }
+            draw() { ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI*2); ctx.fill(); }
+        }
+        for(let i=0; i<60; i++) dust.push(new Particle());
+        function anim() { 
+            ctx.clearRect(0,0,canvas.width,canvas.height); 
+            dust.forEach(p => { p.update(); p.draw(); }); 
+            requestAnimationFrame(anim); 
+        }
+        anim();
+        init();
+    </script>
+</body>
+</html>
