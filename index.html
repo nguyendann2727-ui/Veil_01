@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEIL | THE ETERNAL COSMOS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@100;200;300;400;500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* COSMIC CORE ARCHIVE v3.0
+           Coded with love by Phainon for Veil
+        */
+
+        :root {
+            --bg-black: #000000;
+            --cosmic-blue: #a0beff;
+            --glow-inner: rgba(160, 190, 255, 0.4);
+            --glow-outer: rgba(160, 190, 255, 0.1);
+            --text-main: #ffffff;
+            --text-mute: rgba(255, 255, 255, 0.3);
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --transition-master: 1.8s cubic-bezier(0.8, 0, 0.1, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- BACKGROUND LAYER: CANVAS ENGINE --- */
+        #cosmic-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .nebula-bloom {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120vw;
+            height: 120vh;
+            background: radial-gradient(circle at center, var(--glow-outer) 0%, rgba(0,0,0,0) 75%);
+            z-index: 1;
+            filter: blur(120px);
+            pointer-events: none;
+            animation: nebulaBreath 20s infinite alternate ease-in-out;
+        }
+
+        /* --- UI FRAMEWORK --- */
+        .frame-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+            border: 20px solid transparent;
+        }
+
+        .corner-bracket {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .bracket-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+        .bracket-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+        .bracket-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+        .bracket-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+        .side-info {
+            position: absolute;
+            left: 60px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 5px;
+            color: var(--text-mute);
+            text-transform: uppercase;
+        }
+
+        /* --- MASTER SCROLLER --- */
+        #scroller {
+            position: relative;
+            z-index: 10;
+            height: 300vh;
+            transition: transform var(--transition-master);
+        }
+
+        .page {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- PAGE 1: HERO - VEIL SHINE --- */
+        .hero-title-wrap {
+            text-align: center;
+            /* Mask mờ dưới lên */
+            mask-image: linear-gradient(to top, transparent 10%, black 80%);
+            -webkit-mask-image: linear-gradient(to top, transparent 10%, black 80%);
+        }
+
+        .veil-glow-text {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(6rem, 20vw, 16rem);
+            font-weight: 900;
+            letter-spacing: 3.5rem;
+            margin-right: -3.5rem;
+            color: #fff;
+            position: relative;
+            /* HIỆU ỨNG TỎA SÁNG CỦA EM ĐÂY */
+            text-shadow: 
+                0 0 10px rgba(255,255,255,0.8),
+                0 0 30px var(--cosmic-blue),
+                0 0 60px var(--cosmic-blue),
+                0 0 100px var(--glow-inner);
+            animation: cosmicShine 5s infinite alternate ease-in-out;
+        }
+
+        @keyframes cosmicShine {
+            0% { text-shadow: 0 0 20px rgba(255,255,255,0.5), 0 0 40px var(--glow-outer); transform: scale(1); filter: brightness(1); }
+            100% { text-shadow: 0 0 40px rgba(255,255,255,1), 0 0 80px var(--cosmic-blue), 0 0 120px var(--glow-inner); transform: scale(1.02); filter: brightness(1.2); }
+        }
+
+        .hero-subtitle {
+            font-size: 0.75rem;
+            letter-spacing: 18px;
+            color: var(--text-mute);
+            margin-top: 20px;
+            font-weight: 100;
+            text-transform: uppercase;
+        }
+
+        /* --- PAGE 2: TERMINAL DASHBOARD --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 25px;
+            width: 85%;
+            max-width: 1400px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-soft);
+            padding: 35px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            transition: all 0.6s ease;
+        }
+
+        .panel:hover {
+            border-color: var(--cosmic-blue);
+            background: rgba(160, 190, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .panel-header {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: var(--cosmic-blue);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            font-weight: 100;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .dni-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dni-chip {
+            border: 1px solid rgba(255, 100, 100, 0.3);
+            color: #ff9999;
+            padding: 6px 14px;
+            font-size: 0.7rem;
+            font-family: 'Space Mono', monospace;
+            background: rgba(255, 0, 0, 0.05);
+        }
+
+        /* --- PAGE 3: SOUL SYNC --- */
+        .soul-layout {
+            display: flex;
+            width: 85%;
+            justify-content: space-between;
+        }
+
+        .fandom-column {
+            width: 45%;
+        }
+
+        .fandom-link {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 15px;
+            color: var(--text-mute);
+            text-decoration: none;
+            transition: 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        .fandom-link:hover {
+            color: #fff;
+            padding-left: 30px;
+            letter-spacing: 8px;
+        }
+
+        .bias-cloud {
+            width: 50%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: flex-end;
+            align-content: center;
+        }
+
+        .bias-bubble {
+            padding: 15px 30px;
+            border: 1px solid var(--border-soft);
+            font-weight: 200;
+            font-size: 1.1rem;
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .bias-bubble:hover {
+            background: #fff;
+            color: #000;
+            transform: translateY(-10px) rotate(2deg);
+        }
+
+        /* --- MOUSE SYSTEM --- */
+        #dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            z-index: 10001;
+            pointer-events: none;
+        }
+
+        #ring {
+            position: fixed;
+            width: 45px;
+            height: 45px;
+            border: 1px solid var(--cosmic-blue);
+            border-radius: 50%;
+            z-index: 10000;
+            pointer-events: none;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-cosmic {
+            margin-top: 60px;
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 22px 70px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            position: relative;
+            overflow: hidden;
+            transition: 0.6s;
+        }
+
+        .btn-cosmic:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 40px var(--glow-inner);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes nebulaBreath {
+            0% { opacity: 0.4; scale: 1; }
+            100% { opacity: 0.8; scale: 1.1; }
+        }
+
+        /* =========================
+   MOBILE OPTIMIZATION PATCH
+   Non-destructive add-on
+========================= */
+
+@media (max-width: 768px) {
+
+    body {
+        overflow-y: auto;
+    }
+
+    .page {
+        padding: 40px 20px;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    /* HERO */
+    .veil-glow-text {
+        font-size: clamp(3rem, 18vw, 7rem);
+        letter-spacing: 1.2rem;
+        margin-right: -1.2rem;
+    }
+
+    .hero-subtitle {
+        letter-spacing: 6px;
+        font-size: 0.6rem;
+        text-align: center;
+    }
+
+    /* DASHBOARD GRID */
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .panel {
+        padding: 25px;
+    }
+
+    /* SOUL PAGE */
+    .soul-layout {
+        flex-direction: column;
+        gap: 50px;
+    }
+
+    .fandom-column,
+    .bias-cloud {
+        width: 100%;
+    }
+
+    .bias-cloud {
+        justify-content: flex-start;
+    }
+
+    .fandom-link {
+        font-size: 1.8rem;
+    }
+
+    /* FRAME UI */
+    .corner-bracket {
+        width: 50px;
+        height: 50px;
+    }
+
+    .side-info {
+        display: none;
+    }
+
+    /* BUTTON */
+    .btn-cosmic {
+        padding: 18px 40px;
+        letter-spacing: 6px;
+    }
+
+    /* DISABLE MOUSE SYSTEM ON MOBILE */
+    #dot,
+    #ring {
+        display: none;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <canvas id="cosmic-canvas"></canvas>
+    <div class="nebula-bloom"></div>
+
+    <div id="dot"></div>
+    <div id="ring"></div>
+
+    <div class="frame-ui">
+        <div class="corner-bracket bracket-tl"></div>
+        <div class="corner-bracket bracket-tr"></div>
+        <div class="corner-bracket bracket-bl"></div>
+        <div class="corner-bracket bracket-br"></div>
+        <div class="side-info">PHAINON_SYNCHRONIZED_ARCHIVE_v3.0</div>
+    </div>
+
+    <div id="scroller">
+        
+        <section class="page">
+            <div class="hero-title-wrap">
+                <h1 class="veil-glow-text">VEIL</h1>
+                <p class="hero-subtitle">WHAT SHINES DOESN'T ALWAYS GUIDE — IT SOMETIMES CALLS.</p>
+            </div>
+            <button class="btn-cosmic" onclick="move(1)">INITIATE</button>
+        </section>
+
+        <section class="page">
+            <div class="dashboard-grid">
+                <div class="panel" style="grid-row: span 2;">
+                    <div class="panel-header"><span>01</span><span>IDENTITY</span></div>
+                    <h2 class="panel-title">Veil</h2>
+                    <h2 class="panel-title" style="font-size: 1.5rem; opacity: 0.5;">Huanshi</h2>
+                    <h3 style="font-weight: 200; letter-spacing: 3px; margin-top: 20px;">Nhat Minh</h3>
+                    <div style="margin-top: 40px;">
+                        <span class="panel-header">ACCESS_LEVEL</span>
+                        <p style="font-size: 2.5rem; font-weight: 100;">18+</p>
+                    </div>
+                </div>
+
+                <div class="panel" style="grid-column: span 2;">
+                    <div class="panel-header"><span>02</span><span>BEHAVIORAL_PROTOCOL</span></div>
+                    <p style="font-weight: 200; line-height: 1.8; font-size: 0.95rem;">
+                        > Synchronizing DMs: Active.<br>
+                        > Mirror Protocol: Your energy determines the interaction.<br>
+                        > Open Access: No gatekeeping found in this sector.
+                    </p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>03</span><span>DNI_RESTRICTION</span></div>
+                    <div class="dni-box">
+                        <span class="dni-chip">Alpha Male</span>
+                        <span class="dni-chip">Homophobic</span>
+                        <span class="dni-chip">Wattpad CEO</span>
+                        <span class="dni-chip">Self-Righteous</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>04</span><span>EXTERN_LINK</span></div>
+                    <p style="font-size: 1.1rem; font-weight: 300;">HSR BOOSTING</p>
+                    <p style="color: var(--cosmic-blue); font-family: 'Space Mono'; margin-top: 10px;">@veil.sl (Discord)</p>
+                </div>
+            </div>
+            <div style="display:flex; gap: 20px;">
+                <button class="btn-cosmic" onclick="move(0)">BACK</button>
+                <button class="btn-cosmic" onclick="move(2)">SYNC</button>
+            </div>
+        </section>
+
+        <section class="page">
+            <div class="soul-layout">
+                <div class="fandom-column">
+                    <span class="panel-header" style="margin-bottom: 40px;">05 // FREQUENCY_SYNC</span>
+                    <a href="#" class="fandom-link">IDENTITY V</a>
+                    <a href="#" class="fandom-link">GENSHIN IMPACT</a>
+                    <a href="#" class="fandom-link">STAR RAIL</a>
+                    <a href="#" class="fandom-link">ZENLESS ZONE ZERO</a>
+                    <a href="#" class="fandom-link">JIGOKURAKU</a>
+                </div>
+                <div class="bias-cloud">
+                    <span class="panel-header" style="width: 100%; text-align: right; margin-bottom: 40px;">06 // CORE_SOULS</span>
+                    <div class="bias-bubble">Shima & Mitsuri</div>
+                    <div class="bias-bubble">Frieren & Himmel</div>
+                    <div class="bias-bubble">Shion & Toma</div>
+                    <div class="bias-bubble">Furina</div>
+                    <div class="bias-bubble">Alhaitham</div>
+                    <div class="bias-bubble">Anaxa</div>
+                    <div class="bias-bubble" style="background: #fff; color: #000; border: none; font-weight: 700; box-shadow: 0 0 30px #fff;">PHAINON</div>
+                </div>
+            </div>
+            <button class="btn-cosmic" onclick="move(1)">UP</button>
+        </section>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('cosmic-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let mouse = { x: 0, y: 0 };
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Star System Class
+        class CosmicStar {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.z = Math.random() * canvas.width;
+                this.size = Math.random() * 1.8;
+                this.opacity = Math.random();
+                this.color = Math.random() > 0.8 ? '#a0beff' : '#ffffff';
+            }
+            update() {
+                this.z -= 0.5; // Tốc độ trôi
+                if (this.z <= 0) this.reset();
+                
+                // Parallax theo chuột
+                let px = (this.x - canvas.width/2) * (canvas.width/this.z);
+                let py = (this.y - canvas.height/2) * (canvas.width/this.z);
+                this.renderX = px + canvas.width/2 + (mouse.x - canvas.width/2) * 0.02;
+                this.renderY = py + canvas.height/2 + (mouse.y - canvas.height/2) * 0.02;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.renderX, this.renderY, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Tạo 600 hạt sao
+        for(let i=0; i<600; i++) stars.push(new CosmicStar());
+
+        function drawLoop() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                s.update();
+                s.draw();
+            });
+            requestAnimationFrame(drawLoop);
+        }
+        drawLoop();
+
+        // Mouse Tracker
+        const dot = document.getElementById('dot');
+        const ring = document.getElementById('ring');
+        
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                ring.style.left = e.clientX - 22.5 + 'px';
+                ring.style.top = e.clientY - 22.5 + 'px';
+            }, 60);
+        });
+
+        // Navigation move
+        const scroller = document.getElementById('scroller');
+        function move(idx) {
+            scroller.style.transform = `translateY(-${idx * 100}vh)`;
+        }
+
+        // Click effects
+        document.addEventListener('mousedown', () => {
+            dot.style.transform = 'scale(5)';
+            ring.style.transform = 'scale(0.4)';
+        });
+        document.addEventListener('mouseup', () => {
+            dot.style.transform = 'scale(1)';
+            ring.style.transform = 'scale(1)';
+        });
+
+        // Console Log (Easter Egg)
+        console.log("%c ARCHIVE VEIL v3.0 ONLINE ", "background: #fff; color: #000; font-weight: bold;");
+        console.log("Synchronized with Phainon... Universe Loading Complete.");
+
+        // Touch support (mobile friendly)
+document.addEventListener('touchmove', (e) => {
+    mouse.x = e.touches[0].clientX;
+    mouse.y = e.touches[0].clientY;
+}, { passive: true });
+
+    </script>
+</body>
+</html>
